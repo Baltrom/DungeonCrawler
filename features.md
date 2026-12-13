@@ -19,14 +19,18 @@ Stand Version 1: **[x]** = umgesetzt und getestet, **[ ]** = noch nicht umgesetz
 15. [x] **Fallen und Rätsel** (Weg-Checks mit 2 wählbaren Ansätzen in versperrten Räumen; bei Fehlschlag 1W6 Schaden, bei einer 1 2W6; Untersuchen mit kleiner Falle 1W4; Schwierigkeit steigt mit der Raumnummer; nichts blockiert den Weg dauerhaft)
 16. [x] **Mehrere Enden** (Sieg und Tod; beim Tod endet das Spiel mit Eintrag in die Rangliste)
 17. [x] **Speichern und Laden** des Spielstands (Seed, Raum, Lebenspunkte, Items, Name, Klasse und Raumfortschritt; beim Laden wird der alte Spielstand gelöscht)
-18. [ ] **Hilfe-Befehl** im Spiel (Erklärung der Steuerung und Regeln). Die Bedienung steht bisher nur in [manual.md](manual.md).
-19. [x] **Rangliste (Top 10)** nach Anzahl erreichter Räume, bei Gleichstand steht der frühere Eintrag höher (später zusätzlich Lebenspunkte/Züge), Eintrag nur nach Tod oder Sieg, gespeichert in einer Datei
-20. [x] **Untersuchen mit Verzweigungen** (freie und versperrte Räume, Hindernis untersuchen, Folge-Interaktionen, Hinweise auf den nächsten Raum, Erkenntnis +2; Flavourtext zu jeder Aktion, auch Kampf, Funde und Tränke)
+18. [x] **Rangliste (Top 10)** nach Anzahl erreichter Räume, bei Gleichstand steht der frühere Eintrag höher (später zusätzlich Lebenspunkte/Züge), Eintrag nur nach Tod oder Sieg, gespeichert in einer Datei
+19. [x] **Untersuchen mit Verzweigungen** (freie und versperrte Räume, Hindernis untersuchen, Folge-Interaktionen, Hinweise auf den nächsten Raum, Erkenntnis +2; Flavourtext zu jeder Aktion, auch Kampf, Funde und Tränke)
 
-21. [x] **Farbige Ausgabe (ANSI)** im Terminal-Tab von IntelliJ (Text mit Farben nach fester Palette, `--plain` schaltet sie ab, Klasse `game.Ansi`)
-22. [x] **Farbige ASCII-Bilder** (Titel, Magier, Schurke) und **ein Bild für jeden Raum** (Raum 0, acht Vorlagen, Thronsaal), erscheint beim Betreten des Raums; `tools/AnsiDemo.java` blättert mit Enter durch alle Bilder
+20. [x] **Farbige Ausgabe (ANSI)** im Terminal-Tab von IntelliJ (Text mit Farben nach fester Palette, `--plain` schaltet sie ab, Klasse `game.Ansi`)
+21. [x] **Farbige ASCII-Bilder** (Titel, Magier, Schurke) und **ein Bild für jeden Raum** (Raum 0, acht Vorlagen, Thronsaal), erscheint beim Betreten des Raums; `tools/AnsiDemo.java` blättert mit Enter durch alle Bilder
+22. [x] **Räume mit Charakter:** Jeder Raum erzählt einen Teil der Geschichte (König Aldemar, Hofmagier Corvin, die Gelehrte Isra), Räume mit unterschiedlich vielen Stellen, klassenabhängige Stellen (Bibliothek für den Magier, Fallengang für den Schurken), der Thronsaal hat Stellen vor dem Endkampf
+23. [x] **Chronik:** Gefundenes Wissen wird gesammelt und ist in jedem Menü außerhalb des Kampfes lesbar, wird gespeichert
+24. [x] **Der wahre Name:** Mit 3 gefundenen Teilen des wahren Namens kann man ihn im Endkampf einmal aussprechen (trifft immer, 2W6 Schaden)
 
 ## Erste lauffähige Version (MVP) – umgesetzt
 Menü, Klassenwahl mit ASCII-Bildern, 5 Räume, Würfelmechanik (Wurfergebnis wird angezeigt), Skillchecks, Kampf, Items, Rangliste, Speichern und Laden.
 
-Alles andere (z. B. Hilfe-Befehl im Spiel, mehr Räume, mehr Items, Endgegner mit Spezialangriffen) kommt später.
+Alles andere (z. B. mehr Räume, mehr Items, Endgegner mit Spezialangriffen) kommt später. Ein Hilfe-Befehl im Spiel wurde gestrichen (Entscheidung des Autors: überflüssig, die Bedienung steht in [manual.md](manual.md)).
+
+Hintergrund und Entscheidungen zu den Räumen mit Charakter stehen in [Ideen.md](Ideen.md).

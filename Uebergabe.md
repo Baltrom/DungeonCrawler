@@ -13,7 +13,7 @@
 | Repository | https://github.com/Baltrom/DungeonCrawler (privat), Branch `main` (Branch `raumbilder` ist nach `main` gemergt) |
 | Projektordner | `C:\wi26\Strukturiertes Programmieren\BWISTPRO\DungeonCrawler` (Benutzer `PC`) |
 | Spielidee | Gruft eines toten Königs, düster. Klasse wählen (Magier oder Schurke), 5 Räume, Endgegner, Würfel (D20, D10, D6) |
-| Stand | **Version 1 ist fertig und abgegeben**, danach kamen die Anzeige „Raum zuerst“, **ANSI-Farben**, **farbige ASCII-Bilder** und **ein Bild pro Raum** dazu. 206 Tests grün. Nächstes Thema: offen, der Autor nennt es im neuen Chat (Kandidaten in Abschnitt 9). |
+| Stand | **Version 1 ist fertig und abgegeben**, danach kamen die Anzeige „Raum zuerst“, **ANSI-Farben**, **farbige ASCII-Bilder** und **ein Bild pro Raum** dazu. Danach **Räume mit Charakter, Chronik und der wahre Name** (Branch `raeume-mit-charakter`, siehe Abschnitt 9). 221 Tests grün. |
 
 ## 2. Wie der Autor arbeiten will (wichtig)
 
@@ -98,6 +98,8 @@ poi.1.item=PROTECTION_AMULET      # optional: festes Item (Raum 0)
 poi.1.class=ROGUE                 # optional: nur für diese Klasse (Raum 0)
 poi.1.success=...  poi.1.failure=...    # Pflicht, wenn es einen Check gibt
 poi.1.damage=true                 # optional: Fehlschlag kostet 1W4
+poi.1.lore=...                    # optional: Wissen für die Chronik (bei Erfolg oder ohne Check)
+poi.1.fragment=true               # optional: das Wissen ist ein Teil des wahren Namens
 poi.1.follow.label=...            # optional: Folge-Interaktion, gleiche Schlüssel
 ```
 Jede Vorlage braucht genau eine Stelle mit `effect=ITEM`, mindestens einen HINT, einen INSIGHT, eine Verzweigung, eine kleine Falle und eine reine Stimmung (das prüft `RoomScriptTest`). Allgemeine Texte stehen in `story/flavour.properties` (Varianten `key.1`, `key.2`, …, Platzhalter `{enemy}`, `{room}`). `FlavourTest` prüft, dass alle benutzten Schlüssel existieren.
@@ -149,13 +151,17 @@ Die Werte (Gegner, Falle, Lebenspunkte) stehen in der Datei als Zahlen und müss
 
 ## 9. Wie es weitergeht (offen)
 
-**Nächstes Thema:** Der Autor nennt es zu Beginn des neuen Chats. Offene Kandidaten: (a) **Räume mit Charakter füllen** (jeden Raum einzeln durchgehen, dann personalisieren, ein Raum pro Schritt, erst besprechen, dann in `story/rooms/NAME.properties` schreiben, steht als TODO in `Ideen.md`), (b) Hilfe-Befehl im Spiel, (c) Feinschliff-Liste aus dem Durchspielen. Beim Start nach dem Thema fragen.
+**Aktuelles Thema: Räume mit Charakter, umgesetzt** auf dem Branch `raeume-mit-charakter` (noch nicht committet, nicht gepusht, nicht auf `main`). Alle zehn Raumdateien sind neu geschrieben: roter Faden um König Aldemar, Hofmagier Corvin (zugleich der Auftraggeber des Schurken) und die Gelehrte Isra, klassenabhängige Stellen, unterschiedlich viele Stellen pro Raum. Neu im Code: **Chronik** (`poi.N.lore`, Menüpunkt „Die Chronik lesen“, im Spielstand), **Teile des wahren Namens** (`poi.N.fragment`, ab 3 Teilen im Endkampf einmal „Den wahren Namen aussprechen“, trifft immer, 2W6), **Thronsaal mit Stellen** vor dem Kampf. Details und Entscheidungen in `Ideen.md` unter „Räume mit Charakter“. 221 Tests grün. **Nächster Schritt:** Der Autor spielt beide Klassen durch und gibt Rückmeldung (Texte, Stärke des Namens), dann committen und nach Freigabe nach `main`. Offen: Frage 5 (Folge nur bei Erfolg, zweite Folge-Ebene) und die Balance-Simulation (`tools/BalanceSim.java` kennt den wahren Namen noch nicht). Daneben offen: Feinschliff-Liste aus dem Durchspielen.
+
+**Gestrichen:** Hilfe-Befehl im Spiel (Entscheidung des Autors: überflüssig).
 
 **Entscheidungen der Sitzung zu Farben und Bildern:** Text farbig, Artwork ASCII (eingefärbt). Raumbilder erscheinen nur beim Betreten des Raums (`Game.showArt`), nicht in jedem Menü. Keine Raumbild-Details passend zu den Untersuchen-Stellen (erstmal nicht). Die Bilder sehen laut Autor gut aus.
 
 **Farben (erledigt):** `game.Ansi` färbt Raumname, Rahmen, Menünummern, Erfolg, Schaden, Funde, Zauber, RK und Nebensächliches. Standardmäßig aus (Tests unverändert), `Main` schaltet ein und stellt die Ausgabe auf UTF-8, `--plain` schaltet ab. Die nebeneinander stehenden Klassenkarten sind nicht eingefärbt (Auffüllen mit `String.format` zählt die Farbcodes mit). Start im IntelliJ-Terminal: `java -cp target/classes game.Main` nach Build Project. Alle Bilder (Titel, Magier, Schurke, Tor) werden über `game.ArtPainter` eingefärbt, die Klassenkarten sind jetzt auch farbig (`Ansi.padRight` füllt nach sichtbarer Länge auf). `tools/AnsiDemo.java` blättert mit Enter durch die Bilder (`java -cp target/classes tools/AnsiDemo.java` nach Build Project). **Raumbilder:** Jeder Raum (Raum 0, acht Vorlagen, Thronsaal) hat ein Bild in `ascii/` (`gate`, `library`, `crypt`, `statue_hall`, `trap_corridor`, `alchemy_lab`, `prison`, `cistern`, `armory`, `throne`), verknüpft über `extra.art=NAME` in der Raumdatei und angezeigt in `Game.chooseAction` unter der Raumüberschrift, nur beim Betreten. Alle Bilder stehen in der Demo. Die Bilder sind mit einem Hilfsskript erzeugt (Spiegelung für die Symmetrie, Skript lag im Scratchpad und ist nicht im Repository), danach von Hand weiter anpassbar (reine Textdateien in `src/main/resources/ascii/`, höchstens 56 Zeichen breit, 12 Zeilen, nur ASCII). 206 Tests grün.
 
-**Umgebung auf diesem Rechner (Stand Sitzung zu Farben):** Benutzer `PC`, Projektordner `C:\wi26\Strukturiertes Programmieren\BWISTPRO\DungeonCrawler`, JDK `C:\Java\jdk-26`, Maven von IntelliJ unter `C:\Program Files\JetBrains\IntelliJ IDEA 2026.2.2\plugins\maven-plugin\lib\maven3\bin\mvn.cmd` (`JAVA_HOME` auf das JDK setzen). Die Pfade im Abschnitt 3 oben stammen vom alten Rechner.
+**Umgebung (Stand Sitzung „Räume mit Charakter“, 13.12.2026):** Benutzer `Baltrom`, Projektordner `C:\WI26\Einführung SoftwareEngineering\STPRO\DungeonCrawler`, JDK unter `C:\Users\Baltrom\.jdks\openjdk-27`, Maven unter `C:\Users\Baltrom\AppData\Local\Programs\IntelliJ IDEA 2026.2.3\plugins\maven-plugin\lib\maven3\bin\mvn.cmd` (`JAVA_HOME` auf das JDK setzen), Git-Identität `Baltrom` ist gesetzt. IntelliJ-MCP und `gh` funktionieren.
+
+**Umgebung auf einem anderen Rechner (Stand Sitzung zu Farben):** Benutzer `PC`, Projektordner `C:\wi26\Strukturiertes Programmieren\BWISTPRO\DungeonCrawler`, JDK `C:\Java\jdk-26`, Maven von IntelliJ unter `C:\Program Files\JetBrains\IntelliJ IDEA 2026.2.2\plugins\maven-plugin\lib\maven3\bin\mvn.cmd` (`JAVA_HOME` auf das JDK setzen). Die Pfade im Abschnitt 3 oben stammen vom alten Rechner.
 
 **Schon erledigt in dieser Sitzung:** Die Anzeige ist umgedreht. Jeder Bildschirm zeigt zuerst Raumname und Beschreibung, darunter „Was zuletzt geschah“, dann Status und Auswahl. Technisch: `ConsoleIO.clearScreenOnly()` + `showRecentResults()` (in `Game.chooseAction` und `Combat.playerTurn`); `clearScreen()` zeigt die Ergebnisse weiter direkt nach dem Leeren (Hauptmenü usw.). 202 Tests grün.
 
@@ -165,7 +171,6 @@ Außerdem wollte der Autor **in einer früheren Sitzung** die folgenden Punkte b
    - mehr Räume und Raumvorlagen, mehr Items und mehr Heiltränke (in V1 nur einer),
    - Endgegner mit Spezialangriffen oder Phasen (in V1 „nur zäher“),
    - Rangliste mit Zweitkriterium (Lebenspunkte oder Züge), weil bei 5 Räumen viele Gleichstände entstehen,
-   - **Hilfe-Befehl im Spiel** (Feature 18 in `features.md` ist als einziges noch offen),
    - mehr Flavourtext-Varianten, falls sie sich abnutzen.
 3. Kleinigkeiten: Der Thronsaal (Raum 5) hat nichts zum Untersuchen. Items könnten klassenabhängig gewichtet werden (der Schurke findet einen für ihn nutzlosen Ladungstrank).
 
@@ -173,7 +178,7 @@ Offene Rückfragen an den Autor aus der letzten Sitzung: Texte und Ton passen? R
 
 ## 10. Checkliste für den Abschluss jeder Sitzung
 
-1. Tests laufen lassen (aktuell 206 müssen grün sein).
+1. Tests laufen lassen (aktuell 221 müssen grün sein).
 2. `Ideen.md` (Entscheidungen), `features.md` (Häkchen), `manual.md` (falls sich die Bedienung ändert), diese Datei und `PromptDiary.md` aktualisieren.
 3. Auf Ansage committen und `main` pushen, danach lokal und auf GitHub vergleichen (`git rev-parse HEAD`, `git rev-parse origin/main`).
 4. Offene Fragen als nummerierte Liste ans Ende der Antwort.

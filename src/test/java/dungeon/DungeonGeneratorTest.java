@@ -225,9 +225,11 @@ class DungeonGeneratorTest {
     }
 
     @Test
-    void theBossRoomHasNoInteractionsAndAHardEncounter() {
+    void theBossRoomHasOnlyInteractionsWithoutChecksAndAHardEncounter() {
         Room boss = DungeonGenerator.generate(3).room(5);
-        assertTrue(boss.interactions().isEmpty());
+        assertFalse(boss.interactions().isEmpty());
+        assertTrue(boss.interactions().stream().allMatch(i -> i.def().attribute() == null && i.follow() == null
+                && i.def().effect() == Effect.NONE));
         assertTrue(boss.encounterTarget() >= 14 && boss.encounterTarget() <= 18);
     }
 

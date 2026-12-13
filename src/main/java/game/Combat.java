@@ -14,6 +14,8 @@ import story.Flavour;
 class Combat {
 
     private static final String LINE = "--------------------------------------------------";
+    /** Der wahre Name trifft immer und macht 2W6 Schaden, einmal pro Kampf. */
+    static final int TRUE_NAME_DICE = 2;
 
     private final ConsoleIO io;
     private final Dice dice;
@@ -26,6 +28,8 @@ class Combat {
     private int enemyHp;
     private int shieldBonus;
     private boolean ambushReady;
+    private boolean trueNameReady;
+    private boolean trueNameSpoken;
 
     Combat(ConsoleIO io, Dice dice, Player player, Enemy enemy, PlayerActions actions) {
         this(io, dice, player, enemy, actions, new Flavour());
@@ -39,6 +43,11 @@ class Combat {
         this.actions = actions;
         this.flavour = flavour;
         this.enemyHp = enemy.maxHp();
+    }
+
+    /** Der Spieler kennt den wahren Namen des Koenigs und kann ihn einmal aussprechen. */
+    void enableTrueName() {
+        this.trueNameReady = true;
     }
 
     private String enemyKey() {
@@ -76,7 +85,7 @@ class Combat {
         }
 
         if (player.isAlive()) {
-            io.report(flavour.pick("combat.win." + enemyKey()));
+            io.report(flavour.pick("combat.win." + enemyKey() + (trueNameSpoken ? ".name" : "")));
             io.report("Du hast " + enemy.name() + " besiegt!");
             return true;
         }
@@ -117,10 +126,19 @@ class Combat {
                 spellNumber = next++;
                 io.println(Ansi.number(spellNumber) + " " + Ansi.blue("Zauber wirken"));
             }
+            int nameNumber = -1;
+            if (trueNameReady && !trueNameSpoken) {
+                nameNumber = next++;
+                io.println(Ansi.number(nameNumber) + " " + Ansi.gold("Den wahren Namen aussprechen"));
+            }
             int choice = io.askChoice("Deine Wahl: ", 1, next - 1);
 
             if (choice == 1) {
                 attack();
+                return;
+            }
+            if (choice == nameNumber) {
+                speakTrueName();
                 return;
             }
             if (choice == potionNumber) {
@@ -172,6 +190,17 @@ class Combat {
             }
             default -> throw new IllegalStateException("Spell not usable in combat: " + spell);
         }
+    }
+
+    private void speakTrueName() {
+        trueNameSpoken = true;
+        io.report(Ansi.gold(flavour.pick("combat.truename")));
+        int damage = 0;
+        for (int i = 0; i < TRUE_NAME_DICE; i++) {
+            damage += dice.rollD6();
+        }
+        io.report(Ansi.gold("Der wahre Name trifft immer (" + TRUE_NAME_DICE + "W6)."));
+        damageEnemy(damage);
     }
 
     private void damageEnemy(int damage) {

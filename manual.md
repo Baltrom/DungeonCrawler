@@ -100,6 +100,17 @@ In jedem Raum gibt es einige Stellen, die du untersuchen kannst (z. B. ein Regal
 - **Nur Stimmung.**
 - Manche Stellen haben eine kleine Falle: Bei einem Fehlschlag verlierst du **1W4** Lebenspunkte.
 - Manche Stellen führen zu einer **zweiten Wahl** (z. B. „Die Kratzspuren genauer ansehen“). Sie erscheint erst, wenn du die erste Stelle untersucht hast.
+- Nicht jeder Raum ist für beide Klassen gleich ergiebig. Manche Stellen sieht nur der Magier (z. B. die angeketteten Bücher in der Bibliothek), manche nur der Schurke (z. B. die Fallen im Fallengang). Die Räume haben unterschiedlich viele Stellen.
+
+### Die Chronik: vergessenes Wissen
+
+Viele Stellen verraten etwas über die Gruft, ihren König und die, die vor dir hier waren. Gelingt die Untersuchung, schreibst du dieses Wissen in deine **Chronik**. Sobald sie einen Eintrag hat, steht in jedem Menü außerhalb des Kampfes **„Die Chronik lesen“**: Dort stehen alle Funde, nach Räumen geordnet. Die Chronik wird mitgespeichert.
+
+Manche Einträge sind mit **[Teil des wahren Namens]** markiert. Hast du **3 Teile** gefunden, kennst du den Namen, den der König als Kind trug. Im Kampf gegen den toten König erscheint dann einmal die Wahl **„Den wahren Namen aussprechen“**: Sie trifft immer und macht **2W6** Schaden. Auch die Krone im Thronsaal verrät einen Teil.
+
+### Der Thronsaal
+
+In Raum 5 kannst du dich umsehen, bevor du vor den Thron trittst (ohne Würfe und ohne Gefahr). Speichern geht hier nicht. Erst mit „Vor den Thron treten“ beginnt der Endkampf.
 
 ### Der Weg weiter
 
@@ -132,8 +143,9 @@ Du wählst zwischen:
 - **Angreifen:** Du würfelst D20 + Trefferattribut (Magier: Intelligenz, Schurke: Geschick) gegen die **Rüstungsklasse** (RK) des Gegners. Bei einem Treffer würfelst du Schaden (Magier D6, Schurke D10).
 - **Trank trinken** (nur, wenn du einen Trank hast).
 - **Zauber wirken** (nur Magier).
+- **Den wahren Namen aussprechen** (nur gegen den toten König und nur, wenn du 3 Teile des Namens kennst, einmal pro Kampf): trifft immer, 2W6 Schaden.
 
-Trank und Zauber kosten deinen Zug. **Fliehen ist nicht möglich.** Die Gegner greifen jede Runde an: D20 + ihr Trefferbonus gegen **deine** Rüstungsklasse. Auch hier misslingt eine 1 immer und eine 20 gelingt immer.
+Trank, Zauber und der Name kosten deinen Zug. **Fliehen ist nicht möglich.** Die Gegner greifen jede Runde an: D20 + ihr Trefferbonus gegen **deine** Rüstungsklasse. Auch hier misslingt eine 1 immer und eine 20 gelingt immer.
 
 Fallen deine Lebenspunkte auf 0, ist das Spiel zu Ende.
 
@@ -180,7 +192,7 @@ Du kannst **5 Items** tragen. Jedes Item belegt einen Platz, auch Tränke und Sc
 
 ## 10. Speichern und Laden
 
-- Im Menü eines Raums (Raum 0 bis 4) gibt es **„Speichern und zum Hauptmenue“**. Gespeichert werden Dungeon, Raum, Lebenspunkte, Ladungen, Items, Name, Klasse und was im Raum schon passiert ist. Im Kampf und im Endgegner-Raum kannst du nicht speichern.
+- Im Menü eines Raums (Raum 0 bis 4) gibt es **„Speichern und zum Hauptmenue“**. Gespeichert werden Dungeon, Raum, Lebenspunkte, Ladungen, Items, Name, Klasse, die Chronik und was im Raum schon passiert ist. Im Kampf und im Endgegner-Raum kannst du nicht speichern.
 - **Spiel laden** im Hauptmenü setzt das Spiel fort. Dabei wird der alte Spielstand **gelöscht** (kein Zurückspulen). Wer weiterspielen will, speichert neu.
 - Es gibt nur **einen** Spielstand. Wer neu speichert, überschreibt den alten.
 - Die Würfe fallen nach dem Laden neu aus.
@@ -195,7 +207,7 @@ Du kannst **5 Items** tragen. Jedes Item belegt einen Platz, auch Tränke und Sc
 
 ## 12. Tipps
 
-- Untersuche die Räume gründlich. Hinweise sagen dir, was als Nächstes kommt, Erkenntnisse und Arkane Sicht verbessern deine Chancen bei schweren Checks.
+- Untersuche die Räume gründlich. Hinweise sagen dir, was als Nächstes kommt, Erkenntnisse und Arkane Sicht verbessern deine Chancen bei schweren Checks, und die Teile des wahren Namens machen den Endkampf leichter.
 - Wähle bei einem versperrten Durchgang den Ansatz, der zu deinem Attribut passt (Magier: Intelligenz, Schurke: Geschick). Der Stärke-Ansatz ist meist schwerer.
 - Hebe den Heiltrank für den Endgegner auf.
 - Als Magier sparst du Feuerbälle für den Endkampf.

@@ -291,6 +291,120 @@ Rückmeldung nach Version 1:
 - [x] Punkte aus „Noch zu klären“ entscheiden
 - [x] Projektgerüst anlegen und Version 1 umsetzen
 - [x] Anzeige umgedreht: Raumname und Beschreibung stehen oben, darunter der Block „Was zuletzt geschah“, dann Status und Auswahl (im Kampf: unter dem Kampf-Kopf)
-- [ ] **TODO Räume mit Charakter füllen:** Mit dem Autor jeden Raum einzeln durchgehen (Raum 0, die acht Vorlagen, Raum 5/Thronsaal) und interessanter machen. Danach die Räume **personalisieren** (jeder Raum bekommt eigene Persönlichkeit, Details, Stellen und Texte). Arbeit in den Dateien `story/rooms/NAME.properties`. Vorgehen: ein Raum pro Schritt, erst besprechen, dann schreiben.
+- [ ] **TODO Räume mit Charakter füllen:** Mit dem Autor jeden Raum einzeln durchgehen (Raum 0, die acht Vorlagen, Raum 5/Thronsaal) und interessanter machen. Danach die Räume **personalisieren** (jeder Raum bekommt eigene Persönlichkeit, Details, Stellen und Texte). Arbeit in den Dateien `story/rooms/NAME.properties`. Vorgehen: ein Raum pro Schritt, erst besprechen, dann schreiben. **Umgesetzt** (alle Räume auf einmal, auf Wunsch des Autors), siehe „Räume mit Charakter“ unten. Rückmeldung nach dem Durchspielen steht aus.
 - [ ] Version 1 selbst durchspielen und die Werte feintunen (Gegner, Schwierigkeit, Items)
 - [ ] Spätere Versionen: mehr Räume, mehr Items und Heiltränke, Endgegner mit Spezialangriffen, Zweitkriterium in der Rangliste (Lebenspunkte/Züge)
+- [x] ~~Hilfe-Befehl im Spiel~~ **gestrichen** (Entscheidung des Autors: überflüssig, die Bedienung steht in `manual.md`)
+
+## Räume mit Charakter (umgesetzt)
+
+**Entscheidungen des Autors (Antworten auf die acht Fragen unten):**
+1. Hintergrund mit Aldemar, Corvin, Isra und dem wahren Namen: **ja**.
+2. Chronik mit Menüpunkt „Die Chronik lesen“: **ja**.
+3. Belohnung im Thronsaal für den wahren Namen: **ja**. Die Stärke hat Claude festgelegt: einmal pro Kampf, trifft immer, **2W6** Schaden (der König hat 18 Lebenspunkte), nötig sind **3 Teile** des Namens.
+4. Ketten-Mechanik (Stellen verschließen): **nein**, die Ketten waren nur Inspiration. Sie kommen als Text vor (Fehlschlag beim Durchsuchen der Regale, Folge beim Siegelbuch).
+5. Folge nur bei Erfolg und zweite Folge-Ebene: unklar geblieben, **nicht umgesetzt** (siehe offene Fragen).
+6. Der Auftraggeber des Schurken ist Corvin: **ja**.
+7. Thronsaal mit Stellen vor dem Kampf: **ja**.
+8. Mit der Bibliothek anfangen, danach alle Räume: **ja**, „tobe dich aus“.
+
+**Wie es umgesetzt ist:**
+- Neue Schlüssel in den Raumdateien: `poi.N.lore=...` (Wissen für die Chronik, wird bei Erfolg oder ohne Check eingetragen) und `poi.N.fragment=true` (das Wissen ist ein Teil des wahren Namens). Beides geht auch bei Folge-Stellen (`poi.N.follow.lore`).
+- Die Chronik speichert Einträge als `Raum:Id` (z. B. `1:poi4.follow`), im Spielstand als Zeile `chronicle=...`. Ältere Spielstände ohne diese Zeile laden mit leerer Chronik.
+- Der Menüpunkt „Die Chronik lesen (N)“ steht als letzter Punkt in jedem Menü außerhalb des Kampfes, sobald es einen Eintrag gibt.
+- Thronsaal (`room5.properties`): Heiltrank, dann ein Menü mit Stellen ohne Check und „Vor den Thron treten“. Die Krone ist für beide Klassen ein Teil des Namens.
+- Im Endkampf: „Den wahren Namen aussprechen“ (einmal), danach ein eigener Sieg-Text.
+- Tests (`RoomScriptTest`): jede Klasse hat in jeder Vorlage mindestens 2 Stellen und kann einen Teil des Namens finden, jede Vorlage hat mindestens 3 Chronik-Einträge, der Thronsaal hat nur Stellen ohne Check.
+- Die Raumdateien enthalten jetzt mehr Stellen, deshalb erzeugt derselbe Seed einen anderen Dungeon als vorher (Beute und Zielwerte verschieben sich). Alte Spielstände laden, passen aber nicht mehr genau.
+
+**Stellen je Raum (wie gebaut):**
+
+| Raum | Magier | Schurke | Teile des Namens |
+|---|---|---|---|
+| Vor dem Tor | 4 | 4 | keine |
+| Bibliothek | 5 | 3 | Lesepult (beide) |
+| Gruft | 4 | 4 | Asche (M), Grabbeigaben (S) |
+| Statuensaal | 5 | 4 | Tränen der Königin (M), Sockel der Königin (S) |
+| Fallengang | 4 | 5 | Schlussstein (M), Druckplatte (S) |
+| Alchemielabor | 4 | 4 | Rezeptbuch, Folge (M), Giftfläschchen (S) |
+| Verlies | 3 | 4 | Bannkreis (M), Stein hinter den Strichen (S) |
+| Zisterne | 3 | 3 | Isras letzter Zettel (beide) |
+| Waffenkammer | 4 | 4 | Schutzrunen (M), Hauptmannsschwert (S) |
+| Thronsaal | 2 | 2 | Krone (beide) |
+
+(Gezählt sind die Stellen im Menü ohne Folge-Stellen.)
+
+### Vorschläge (Stand vor der Umsetzung)
+
+**Wunsch des Autors:** Die Räume sollen bei Interaktion **mehr Text** hergeben und **Wissen über den Dungeon** freilegen, sodass sich der Spieler fühlt, als würde er **lange vergessenes Wissen ausgraben**. Die Räume haben **unterschiedlich viele Stellen** und bieten **nicht beiden Klassen gleich viel**. Beispiel des Autors: Die Bibliothek ist auf den Magier ausgerichtet, verbotene Bücher hängen in magischen Ketten in den Regalen, und wer beim Durchsuchen achtlos daran vorbeigeht, sieht, wie die Ketten die Bücher fest in die Regale zurren.
+
+### Was das Raumformat heute kann
+- **Klassenexklusive Stellen** gibt es schon (`poi.N.class=MAGE|ROGUE`), bisher nur in Raum 0 benutzt.
+- **Unterschiedlich viele Stellen** pro Raum (der Test verlangt nur mindestens 3).
+- Texte bis **240 Zeichen pro Feld** (Text, Erfolg, Fehlschlag).
+- Grenzen: Folge-Interaktion nur **eine Ebene** tief, sie erscheint **auch nach einem Fehlschlag**, eine Stelle kann **keine anderen verschließen**, gefundenes Wissen wird **nirgends gesammelt**.
+
+### Vorgeschlagene Mechaniken (brauchen Code)
+1. **Chronik:** Neuer Schlüssel `poi.N.lore=...` (Fundstück, z. B. eine Tagebuchzeile). Bei Erfolg wird er gezeigt und in die Chronik eingetragen. Menüpunkt „Die Chronik lesen“ zeigt alle Funde. Wird gespeichert.
+2. **Belohnung im Thronsaal:** Wer den **wahren Namen des Königs** zusammengesetzt hat (oder genug Chronik-Funde hat), bekommt im Endkampf die Aktion „Den wahren Namen aussprechen“ (z. B. König verliert 1W6 Lebenspunkte oder setzt eine Runde aus).
+3. **Ketten / der Raum reagiert:** `poi.N.closes=poi3,poi4` mit `poi.N.closes.text=...` (optional `closes.on=failure`). Danach sind die genannten Stellen verschlossen.
+4. **Folge nur bei Erfolg:** `poi.N.follow.requires=success`.
+5. **Zweite Folge-Ebene:** `poi.N.follow.follow.*` für Spuren in drei Schritten.
+
+### Die verborgene Geschichte (roter Faden)
+- **Der König:** *Aldemar*, genannt „der Ewige“. Er fürchtete den Tod mehr als jeden Feind.
+- **Der Hofmagier:** *Meister Corvin*. Er versprach dem König, den Tod zu überlisten. Der Preis war das Leben des ganzen Hofes, versiegelt mit dem König in der Gruft. Die Namensliste in der Gruft sind die Geopferten.
+- **Der wahre Name:** Corvin band die Seele des Königs an seinen Kindernamen, den niemand kennen darf. Wer ihn ausspricht, löst die Bindung. Die Silben sind über die Räume verstreut („in Stein, Wasser und Blut geteilt“).
+- **Der Verrat:** Die Leibwache wandte sich gegen den König (zerhacktes Wappen), kam aber zu spät. Die Statuen sind der versteinerte Hof.
+- **Die Vorgängerin:** Die Gelehrte *Isra* ging kurz vor dem Spieler hinein (frische Fußspuren, frische Tinte, Zettel). Ihr Faden endet in der Zisterne.
+- **Magier-Faden:** Die Bücher, die ihn gerufen haben, gehören Corvin. Er erkennt Corvins Handschrift und versteht den Zauber. Corvin ist vielleicht nicht ganz tot.
+- **Schurken-Faden:** Diebeszeichen früherer Grabräuber. Nach und nach begreift er, dass sein **Auftraggeber ohne Gesicht** Corvin ist, der den Namen braucht, um zurückzukehren.
+- Regel: Jede Klasse bekommt pro Raum **mindestens 2 Stellen**, die Gewichtung schwankt stark.
+
+### Vorschläge Raum für Raum
+Legende: [M] nur Magier, [S] nur Schurke, [B] beide, → Folge, (Chronik) = Fund für die Chronik.
+
+| Raum | Stellen | Schwerpunkt |
+|---|---|---|
+| Vor dem Tor | 5 | ausgeglichen, Einstieg |
+| Bibliothek | 7 (Magier 6, Schurke 3) | stark Magier |
+| Gruft | 5 | ausgeglichen |
+| Statuensaal | 5 | ausgeglichen |
+| Fallengang | 5 (Magier 3, Schurke 5) | stark Schurke |
+| Alchemielabor | 5 | eher Magier |
+| Verlies | 5 | eher Schurke |
+| Zisterne | 3 | wenig, aber dicht |
+| Waffenkammer | 5 | Stärke / Schurke |
+| Thronsaal | 2–3 vor dem Kampf | neu |
+
+**Vor dem Tor:** [B] Fußspuren → folgen (Hinweis), Chronik: Isras Spur, „ein schmaler Stiefel, eine Gelehrte, keine Kriegerin“. [S] Gitter absuchen (Schutzamulett) plus Diebeszeichen am Pfosten: „Nicht zurückkehren. Der Auftrag lügt.“ [M] Runen am Tor (Ladungstrank), Erfolg: Die Runen halten etwas **drinnen**. [B] Innehalten (Erkenntnis). [B] **Neu:** Grenzstein lesen (Stimmung): „Hier ruht Aldemar, der den Tod nicht kannte“, jemand hat es zu „nicht kennen wollte“ verbessert.
+
+**Bibliothek:** Neue Beschreibung mit Ketten aus mattem Silber an den Regalen, die klirren, obwohl kein Luftzug geht. [M] Die angeketteten Bücher betrachten → Das Buch mit dem Wachssiegel lösen (Int, schwer): Corvins Tagebuch, Chronik. [M] Die Kettenrunen lesen (Int, Erkenntnis): „Sie greifen nach dem, der hastig ist.“ [B] Die Regale grob durchwühlen (Ge, leicht, Falle, Item): **danach zurren die Ketten die angeketteten Bücher fest**, der Magier muss also erst lesen, dann wühlen. [B] Lesepult mit feuchter Seite → Isras Notizen (Erkenntnis), Chronik: „Corvin schrieb, der Name sei in Stein, Wasser und Blut geteilt.“ [M] Ein Buch flüstert deinen Namen (Stimmung): das Buch, das dich gerufen hat. [S] Den Katalog des Bibliothekars durchblättern (Int, leicht, Hinweis): „entliehen an Seine Majestät, nie zurückgegeben“.
+
+**Gruft:** [B] Inschrift → Namensliste (Hinweis), Chronik: der ganze Hof, gestorben an einem einzigen Tag. [B] Toten durchsuchen (Item), er hält einen Brief seiner Frau. [B] Sarg öffnen (Erkenntnis, Falle). [M] Die Opferasche prüfen (Int): ein Ritualkreis aus Menschenasche, Chronik: erste Silbe des Namens („im Stein“). [S] Die Grabbeigaben schätzen (Int, leicht): alles Wertvolle fehlt seit langem, Grabräuberzeichen „Wir kamen vor dir. Keiner von uns ging.“
+
+**Statuensaal:** [B] Gesichter → lächelndes Gesicht (Hinweis, Hüter), die Statuen tragen Hofgewänder, Chronik: der versteinerte Hof. [B] Schatulle (Item). [B] Sockel (Erkenntnis, Falle). [M] Die Hand einer Statue berühren (Int, schwer): ein Herzschlag unter dem Stein, sie leben. [S] Den Namen am Sockel der weinenden Statue freikratzen (Ge): die Königin, Chronik: zweite Silbe.
+
+**Fallengang:** [S] Den Mechanismus belauschen (Ge, Erkenntnis), Chronik: Der Gang wurde gegen Flüchtende **von innen** gebaut. [S] Eine Druckplatte entschärfen (Ge, schwer, Falle, Item, ersetzt das geheime Fach). [B] Kratzspuren → wo sie enden (Erkenntnis). [B] Lose Platte anheben → Isras Zettel (Hinweis), Chronik: „Ich hätte umkehren sollen.“ [M] Die Rune auf dem Schlussstein deuten (Int): Corvins Zeichen, die Baumeister liegen in den Wänden.
+
+**Alchemielabor:** [B] Skizzen → letzte Skizze (Hinweis), der Mann auf den Skizzen trägt eine Krone, Chronik: Der König war Corvins Versuch. [B] Schatulle (Item). [B] Brodelnder Kessel (Erkenntnis, Falle). [M] Corvins Rezeptbuch lesen (Int, schwer) → die durchgestrichene letzte Zutat: „Ein Name, ins Blut geschrieben“, Chronik: dritte Silbe. [S] Die Giftfläschchen sortieren (Ge, Erkenntnis): eines ist ein Gegengift.
+
+**Verlies:** [B] Knochen → durchgebissene Ketten (Hinweis). [B] Strohsack (Erkenntnis, Falle). [S] Die Striche an der Zellenwand lesen (Int, leicht) → das Versteck dahinter öffnen (Ge, Item), Chronik: Hier saßen die, die sich weigerten, mit dem König zu sterben, und verhungerten trotzdem. [S] Diebeszeichen am Gitter (Stimmung): das Zeichen deines Auftraggebers. [M] Der Bannkreis in der letzten Zelle (Int): Corvin hat einen Rivalen eingesperrt.
+
+**Zisterne (absichtlich karg):** [B] Schwarzes Wasser → in die Tiefe (Hinweis): Zwischen den Knochen liegt Isra, Chronik: ihr letzter Zettel „Der Name ist das Schloss. Sprich ihn aus.“ [B] Glänzender Gegenstand (Item): Isras Ring. [B] Ufermauer (Erkenntnis, Falle).
+
+**Waffenkammer:** [B] Wappen → frische Kratzspuren (Hinweis), Chronik: Die Leibwache zerhackte das Wappen in der Nacht, als sie begriff, was geplant war. [B] Truhe aufbrechen (St, Item). [B] Waffenständer (Erkenntnis, Falle). [S] Das Schwert des Hauptmanns (Ge): im Griff ein Befehl des Königs, „Niemand verlässt die Gruft.“ [M] Die Schutzrunen an den Schilden prüfen (Int): vor dem Kampf ausgelöscht, Corvin hat die Wache verraten.
+
+**Thronsaal (neu, vor dem Kampf, ohne Check):** [B] Die Krone betrachten: innen ein fast weggekratzter Name, lesbar nur mit den Silben aus der Chronik. [S] Der Schatten hinter dem Thron: eine Gestalt ohne Gesicht, dein Auftraggeber, er wartet auf den Namen. [M] Der leere Sessel neben dem Thron mit Corvins Zeichen: Er wollte neben ihm herrschen. Später: Sieg-Text abhängig davon, ob man den Namen kannte.
+
+**Allgemein:** Neue Varianten in `flavour.properties` („Chronik eingetragen“, „Ketten schließen sich“). Die vier Beschreibungszeilen jedes Raums leicht überarbeiten, damit sie auf den roten Faden einzahlen.
+
+### Offene Fragen zu den Räumen
+1. ~~Passt der Hintergrund?~~ ja
+2. ~~Chronik?~~ ja
+3. ~~Belohnung im Thronsaal?~~ ja, Stärke siehe oben (2W6, 3 Teile), Rückmeldung nach dem Durchspielen
+4. ~~Ketten-Mechanik?~~ nein
+5. **Folge nur bei Erfolg / zweite Folge-Ebene:** noch offen. Erklärung: Heute erscheint eine Folge-Stelle (z. B. „Die frische Handschrift entziffern“) auch dann, wenn die erste Untersuchung misslungen ist. „Folge nur bei Erfolg“ hieße: Wer schon beim ersten Blick scheitert, bekommt die tiefere Spur nicht. „Zweite Ebene“ hieße: Spuren in drei Schritten statt zwei (Buch → Kapitel → Randnotiz).
+6. ~~Auftraggeber ist Corvin?~~ ja
+7. ~~Thronsaal mit Stellen?~~ ja
+8. ~~Startraum?~~ Bibliothek, dann alle

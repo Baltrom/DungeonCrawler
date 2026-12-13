@@ -41,6 +41,7 @@ public class SaveManager {
         lines.add("ordinaryDefeated=" + save.ordinaryDefeated());
         lines.add("insight=" + save.insightBonus());
         lines.add("arcaneSight=" + save.arcaneSight());
+        lines.add("chronicle=" + String.join(",", save.chronicle()));
         try {
             Files.write(file, lines, StandardCharsets.UTF_8);
         } catch (IOException e) {
@@ -96,6 +97,12 @@ public class SaveManager {
         if (!doneText.isEmpty()) {
             done.addAll(List.of(doneText.split(",")));
         }
+        // Die Chronik fehlt in Spielstaenden von vor ihrer Einfuehrung, dann ist sie leer
+        List<String> chronicle = new ArrayList<>();
+        String chronicleText = values.getOrDefault("chronicle", "");
+        if (!chronicleText.isEmpty()) {
+            chronicle.addAll(List.of(chronicleText.split(",")));
+        }
         return new SaveGame(
                 Long.parseLong(value(values, "seed")),
                 value(values, "name"),
@@ -109,7 +116,8 @@ public class SaveManager {
                 bool(values, "specialDone"),
                 bool(values, "ordinaryDefeated"),
                 Integer.parseInt(value(values, "insight")),
-                bool(values, "arcaneSight"));
+                bool(values, "arcaneSight"),
+                chronicle);
     }
 
     private static String value(Map<String, String> values, String key) {

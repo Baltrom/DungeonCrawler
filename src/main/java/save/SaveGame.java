@@ -16,14 +16,26 @@ import java.util.regex.Pattern;
  * @param doneInteractions Ids der Interaktionen, die im Raum schon gemacht wurden
  * @param obstacleExamined ob das Hindernis im Raum schon untersucht wurde
  * @param insightBonus     +2, wenn eine Erkenntnis aktiv ist, sonst 0
+ * @param chronicle        Eintraege der Chronik als "Raum:Id", z. B. "1:poi4.follow"
  */
 public record SaveGame(long seed, String name, CharacterClass characterClass, int roomIndex,
                        int currentHp, int spellCharges, List<Item> items,
                        List<String> doneInteractions, boolean obstacleExamined,
                        boolean specialDone, boolean ordinaryDefeated, int insightBonus,
-                       boolean arcaneSight) {
+                       boolean arcaneSight, List<String> chronicle) {
 
     private static final Pattern VALID_ID = Pattern.compile("[a-z0-9.]+");
+    private static final Pattern VALID_CHRONICLE_ENTRY = Pattern.compile("[0-9]+:[a-z0-9.]+");
+
+    /** Spielstand ohne Chronik. */
+    public SaveGame(long seed, String name, CharacterClass characterClass, int roomIndex,
+                    int currentHp, int spellCharges, List<Item> items,
+                    List<String> doneInteractions, boolean obstacleExamined,
+                    boolean specialDone, boolean ordinaryDefeated, int insightBonus,
+                    boolean arcaneSight) {
+        this(seed, name, characterClass, roomIndex, currentHp, spellCharges, items, doneInteractions,
+                obstacleExamined, specialDone, ordinaryDefeated, insightBonus, arcaneSight, List.of());
+    }
 
     public SaveGame {
         if (!PlayerName.isValid(name)) {
@@ -44,8 +56,14 @@ public record SaveGame(long seed, String name, CharacterClass characterClass, in
                 throw new IllegalArgumentException("Invalid interaction id: " + id);
             }
         }
+        for (String entry : chronicle) {
+            if (!VALID_CHRONICLE_ENTRY.matcher(entry).matches()) {
+                throw new IllegalArgumentException("Invalid chronicle entry: " + entry);
+            }
+        }
         items = List.copyOf(items);
         doneInteractions = List.copyOf(doneInteractions);
+        chronicle = List.copyOf(chronicle);
     }
 
     /** Baut den Spieler wieder auf. Wirft IllegalArgumentException, wenn die Werte nicht zusammenpassen. */

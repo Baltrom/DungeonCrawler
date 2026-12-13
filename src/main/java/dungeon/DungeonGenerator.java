@@ -51,7 +51,9 @@ public final class DungeonGenerator {
                     enemy == EnemyKind.SPECIAL ? pickItem(random) : null,
                     enemy == EnemyKind.NONE ? 0 : Difficulty.MEDIUM.pickTarget(random)));
         }
-        rooms.add(new Room(Dungeon.LAST_ROOM, RoomKind.BOSS, null, false, List.of(), List.of(),
+        // Die Stellen im Thronsaal haben keinen Check und verbrauchen keinen Zufall
+        rooms.add(new Room(Dungeon.LAST_ROOM, RoomKind.BOSS, null, false, List.of(),
+                createInteractions(RoomScript.load("room5"), Dungeon.LAST_ROOM, random),
                 EnemyKind.BOSS, null, Difficulty.HARD.pickTarget(random)));
 
         return new Dungeon(seed, List.copyOf(rooms));

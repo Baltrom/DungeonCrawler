@@ -104,7 +104,9 @@ public record RoomScript(String name, List<String> description, String freeLabel
                 classText == null ? null : CharacterClass.valueOf(classText),
                 success, failure,
                 Boolean.parseBoolean(p.getProperty(prefix + ".damage", "false")),
-                follow);
+                follow,
+                p.getProperty(prefix + ".lore"),
+                Boolean.parseBoolean(p.getProperty(prefix + ".fragment", "false")));
     }
 
     private static String required(Properties p, String file, String key) {

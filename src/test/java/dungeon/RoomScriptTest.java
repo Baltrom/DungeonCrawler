@@ -40,6 +40,59 @@ class RoomScriptTest {
         } else {
             assertFalse(def.failureDamage(), where + " has damage without a check");
         }
+        if (def.lore() != null) {
+            assertGoodText(def.lore(), where + " lore");
+        }
+    }
+
+    private static boolean visibleFor(InteractionDef def, CharacterClass characterClass) {
+        return def.onlyFor() == null || def.onlyFor() == characterClass;
+    }
+
+    @Test
+    void everyClassHasAtLeastTwoThingsToExamineInEveryRoom() {
+        for (RoomTemplate template : RoomTemplate.values()) {
+            for (CharacterClass characterClass : CharacterClass.values()) {
+                long count = template.getScript().interactions().stream()
+                        .filter(def -> visibleFor(def, characterClass)).count();
+                assertTrue(count >= 2, template + " offers " + characterClass + " only " + count);
+            }
+        }
+    }
+
+    @Test
+    void everyClassCanFindAPartOfTheTrueNameInEveryRoom() {
+        for (RoomTemplate template : RoomTemplate.values()) {
+            for (CharacterClass characterClass : CharacterClass.values()) {
+                boolean found = template.getScript().interactions().stream()
+                        .filter(def -> visibleFor(def, characterClass))
+                        .flatMap(def -> def.follow() == null ? java.util.stream.Stream.of(def)
+                                : java.util.stream.Stream.of(def, def.follow()))
+                        .anyMatch(InteractionDef::fragment);
+                assertTrue(found, template + " has no name fragment for " + characterClass);
+            }
+        }
+    }
+
+    @Test
+    void everyRoomTellsSomethingForTheChronicle() {
+        for (RoomTemplate template : RoomTemplate.values()) {
+            assertTrue(allDefs(template.getScript()).stream().filter(def -> def.lore() != null).count() >= 3,
+                    template + " needs more knowledge to find");
+        }
+    }
+
+    @Test
+    void theThroneRoomCanBeExaminedWithoutChecksAndHidesTheCrown() {
+        RoomScript script = RoomScript.load("room5");
+        assertGoodText(script.freeLabel(), "room5 free label");
+        assertGoodText(script.freeText(), "room5 free text");
+        for (InteractionDef def : allDefs(script)) {
+            assertGoodInteraction(def, "room5 " + def.id());
+            assertTrue(def.attribute() == null && def.follow() == null && def.effect() == Effect.NONE,
+                    "room5 " + def.id() + " must be a plain look around");
+        }
+        assertTrue(script.interactions().stream().anyMatch(def -> def.onlyFor() == null && def.fragment()));
     }
 
     @Test

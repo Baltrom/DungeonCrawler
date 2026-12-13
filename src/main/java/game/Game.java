@@ -42,6 +42,8 @@ public class Game {
     private static final String LINE = "==================================================";
     private static final int INSIGHT_BONUS = 2;
     private static final int INTERACTION_TRAP_DIE = 4;
+    /** So viele Teile des wahren Namens braucht man, um ihn im Endkampf auszusprechen. */
+    static final int TRUE_NAME_FRAGMENTS = 3;
 
     private final ConsoleIO io;
     private final Dice dice;
@@ -59,6 +61,8 @@ public class Game {
     private List<String> description = List.of();
     private String artName;
     private boolean showArt;
+    /** Gefundenes Wissen als "Raum:Id" in der Reihenfolge der Funde. */
+    private final List<String> chronicle = new ArrayList<>();
 
     /** Neues Spiel: beginnt mit der Einleitung in Raum 0. */
     public Game(ConsoleIO io, Dice dice, Player player, Dungeon dungeon, SaveManager saveManager) {
@@ -67,10 +71,16 @@ public class Game {
 
     /** Spielstand laden: der Dungeon wird aus dem gespeicherten Seed neu erzeugt, es gibt keine Einleitung mehr. */
     static Game fromSave(ConsoleIO io, Dice dice, SaveGame save, SaveManager saveManager) {
-        return new Game(io, dice, save.toPlayer(), DungeonGenerator.generate(save.seed()), save.roomIndex(),
+        Game game = new Game(io, dice, save.toPlayer(), DungeonGenerator.generate(save.seed()), save.roomIndex(),
                 new RoomProgress(java.util.Set.copyOf(save.doneInteractions()), save.obstacleExamined(),
                         save.specialDone(), save.ordinaryDefeated(), save.insightBonus()),
                 save.arcaneSight(), false, saveManager);
+        for (String entry : save.chronicle()) {
+            if (game.findLore(entry) != null) { // Eintraege, die es im Dungeon nicht gibt, werden uebergangen
+                game.chronicle.add(entry);
+            }
+        }
+        return game;
     }
 
     Game(ConsoleIO io, Dice dice, Player player, Dungeon dungeon, int roomIndex,
@@ -219,9 +229,33 @@ public class Game {
         return attribute.getDisplayName() + ", " + difficulty.getDisplayName();
     }
 
+    /**
+     * Der Thronsaal: Trank am Eingang, dann darf man sich umsehen, bevor man vor den Thron tritt.
+     * Hier gibt es kein Speichern.
+     */
     private RoomResult playBossRoom(Room room, RoomScript script) {
         io.report(script.extra().get("potion.text"));
         receiveItem(Item.HEALING_POTION);
+        while (true) {
+            List<Interaction> available = availableInteractions(room);
+            List<String> labels = new ArrayList<>();
+            for (Interaction interaction : available) {
+                labels.add(labelOf(interaction));
+            }
+            labels.add(script.freeLabel());
+            int index = chooseAction("Was tust du?", labels);
+            if (index == available.size()) {
+                io.report(script.freeText());
+                break;
+            }
+            RoomResult result = interact(available.get(index), room);
+            if (result != null) {
+                return result;
+            }
+        }
+        if (knowsTrueName()) {
+            io.report(Ansi.gold(flavour.pick("truename.ready")));
+        }
         boolean won = encounter(Enemy.deadKing(), room.encounterTarget(), Difficulty.HARD, "boss");
         return won ? RoomResult.WON : RoomResult.DEAD;
     }
@@ -239,12 +273,14 @@ public class Game {
                 io.report(def.successText());
             }
             applyEffect(interaction, room);
+            recordLore(def, room);
             return null;
         }
         CheckResult result = check(def.attribute(), interaction.target());
         if (result.success()) {
             io.report(def.successText());
             applyEffect(interaction, room);
+            recordLore(def, room);
             return null;
         }
         io.report(def.failureText());
@@ -277,6 +313,87 @@ public class Game {
             case NONE -> {
             }
         }
+    }
+
+    // --- Chronik und der wahre Name ---
+
+    /** Traegt das Wissen einer gelungenen Interaktion in die Chronik ein. */
+    private void recordLore(InteractionDef def, Room room) {
+        if (def.lore() == null) {
+            return;
+        }
+        String entry = room.index() + ":" + def.id();
+        if (chronicle.contains(entry)) {
+            return;
+        }
+        chronicle.add(entry);
+        io.report(Ansi.grey(flavour.pick("chronicle.added")));
+        io.report(Ansi.gold("Chronik: ") + def.lore());
+        if (def.fragment()) {
+            int found = nameFragments();
+            String line = "Ein Teil des wahren Namens (" + Math.min(found, TRUE_NAME_FRAGMENTS) + " von "
+                    + TRUE_NAME_FRAGMENTS + ").";
+            io.report(Ansi.gold(found >= TRUE_NAME_FRAGMENTS ? line + " " + flavour.pick("truename.complete")
+                    : line));
+        }
+    }
+
+    /** Sucht den Eintrag "Raum:Id" im Dungeon, null wenn es ihn nicht gibt. */
+    private InteractionDef findLore(String entry) {
+        int separator = entry.indexOf(':');
+        int index = Integer.parseInt(entry.substring(0, separator));
+        String id = entry.substring(separator + 1);
+        if (index < 0 || index > Dungeon.LAST_ROOM) {
+            return null;
+        }
+        for (Interaction interaction : dungeon.room(index).interactions()) {
+            for (Interaction candidate = interaction; candidate != null; candidate = candidate.follow()) {
+                if (candidate.id().equals(id) && candidate.def().lore() != null) {
+                    return candidate.def();
+                }
+            }
+        }
+        return null;
+    }
+
+    int nameFragments() {
+        return (int) chronicle.stream().map(this::findLore).filter(InteractionDef::fragment).count();
+    }
+
+    boolean knowsTrueName() {
+        return nameFragments() >= TRUE_NAME_FRAGMENTS;
+    }
+
+    List<String> getChronicle() {
+        return List.copyOf(chronicle);
+    }
+
+    /** Zeigt alle Eintraege der Chronik, nach Raum geordnet, wie sie gefunden wurden. */
+    private void showChronicle() {
+        io.clearScreenOnly();
+        io.println(Ansi.gold(LINE));
+        io.println(Ansi.gold("DEINE CHRONIK"));
+        io.println(Ansi.gold(LINE));
+        int lastRoom = -1;
+        for (String entry : chronicle) {
+            int index = Integer.parseInt(entry.substring(0, entry.indexOf(':')));
+            if (index != lastRoom) {
+                io.println();
+                io.println(Ansi.gold(dungeon.room(index).script().name()));
+                lastRoom = index;
+            }
+            InteractionDef def = findLore(entry);
+            io.println("- " + def.lore() + (def.fragment() ? " " + Ansi.gold("[Teil des wahren Namens]") : ""));
+        }
+        io.println();
+        int found = nameFragments();
+        if (found >= TRUE_NAME_FRAGMENTS) {
+            io.println(Ansi.gold("Du kennst den wahren Namen des Koenigs."));
+        } else {
+            io.println(Ansi.grey("Teile des wahren Namens: " + found + " von " + TRUE_NAME_FRAGMENTS + "."));
+        }
+        io.println();
+        io.readLine("Weiter mit Enter...");
     }
 
     /** Ein Hinweis auf den naechsten Raum: was dort wartet und ob der Durchgang versperrt ist. */
@@ -454,7 +571,11 @@ public class Game {
     }
 
     boolean fight(Enemy enemy, boolean playerFirst, boolean ambush) {
-        return new Combat(io, dice, player, enemy, actions, flavour).run(playerFirst, ambush);
+        Combat combat = new Combat(io, dice, player, enemy, actions, flavour);
+        if (enemy.name().equals(Enemy.deadKing().name()) && knowsTrueName()) {
+            combat.enableTrueName();
+        }
+        return combat.run(playerFirst, ambush);
     }
 
     // --- Menue mit Trank und Zauber ---
@@ -513,6 +634,11 @@ public class Game {
                 spellNumber = next++;
                 io.println(Ansi.number(spellNumber) + " " + Ansi.blue("Zauber wirken"));
             }
+            int chronicleNumber = -1;
+            if (!chronicle.isEmpty()) {
+                chronicleNumber = next++;
+                io.println(Ansi.number(chronicleNumber) + " Die Chronik lesen (" + chronicle.size() + ")");
+            }
             int choice = io.askChoice("Deine Wahl: ", 1, next - 1);
             if (choice <= labels.size()) {
                 return choice - 1;
@@ -521,6 +647,8 @@ public class Game {
                 actions.drinkPotion();
             } else if (choice == spellNumber) {
                 castExplorationSpell();
+            } else if (choice == chronicleNumber) {
+                showChronicle();
             }
         }
     }
@@ -550,7 +678,7 @@ public class Game {
         return new SaveGame(dungeon.seed(), player.getName(), player.getCharacterClass(), roomIndex,
                 player.getCurrentHp(), player.getSpellCharges(), player.getItems(),
                 List.copyOf(progress.done), progress.obstacleExamined, progress.specialDone,
-                progress.ordinaryDefeated, progress.insightBonus, arcaneSight);
+                progress.ordinaryDefeated, progress.insightBonus, arcaneSight, List.copyOf(chronicle));
     }
 
     // --- Zugriff fuer Tests ---

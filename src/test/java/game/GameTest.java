@@ -70,7 +70,13 @@ class GameTest {
     private static InteractionDef def(String id, Attribute attribute, Effect effect, boolean damage) {
         return new InteractionDef(id, "Label " + id, "Text " + id, attribute, false, effect, null, null,
                 attribute == null ? null : "Erfolg " + id, attribute == null ? null : "Misserfolg " + id,
-                damage, null);
+                damage, null, null, false);
+    }
+
+    /** Eine Interaktion ohne Check mit Wissen fuer die Chronik. */
+    private static Interaction lore(String id, boolean fragment) {
+        return new Interaction(new InteractionDef(id, "Label " + id, "Text " + id, null, false, Effect.NONE, null,
+                null, null, null, false, null, "Wissen " + id, fragment), null, 0, null, null);
     }
 
     private static Interaction interaction(String id, Attribute attribute, Effect effect, boolean damage,
@@ -110,8 +116,8 @@ class GameTest {
     @Test
     void mageFindsAChargePotionAtTheGate() {
         Player mage = new Player("Ria", CharacterClass.MAGE);
-        // Menue: Runen (1), Innehalten (2), Fusspuren (3), Tor (4); nach den Runen: Tor (3)
-        Game game = gameAt(generated, 0, new FixedDice(20), mage, io("1", "3"));
+        // Menue: Runen (1), Innehalten (2), Fusspuren (3), Grenzstein (4), Tor (5); nach den Runen: Tor (4)
+        Game game = gameAt(generated, 0, new FixedDice(20), mage, io("1", "4"));
         assertEquals(RoomResult.NEXT, game.playRoom());
         assertTrue(mage.hasItem(Item.CHARGE_POTION));
     }
@@ -119,7 +125,7 @@ class GameTest {
     @Test
     void rogueFindsAProtectionAmuletAtTheGate() {
         Player rogue = new Player("Bob", CharacterClass.ROGUE);
-        Game game = gameAt(generated, 0, new FixedDice(20), rogue, io("1", "3"));
+        Game game = gameAt(generated, 0, new FixedDice(20), rogue, io("1", "4"));
         assertEquals(RoomResult.NEXT, game.playRoom());
         assertTrue(rogue.hasItem(Item.PROTECTION_AMULET));
         assertEquals(14, rogue.getArmorClass());
@@ -128,9 +134,10 @@ class GameTest {
     @Test
     void aFailedInteractionChangesNothingButStillTellsWhatHappened() {
         Player mage = new Player("Ria", CharacterClass.MAGE);
-        Game game = gameAt(generated, 0, new FixedDice(1), mage, io("1", "3"));
+        Game game = gameAt(generated, 0, new FixedDice(1), mage, io("1", "4"));
         assertEquals(RoomResult.NEXT, game.playRoom());
         assertTrue(mage.getItems().isEmpty());
+        assertTrue(game.getChronicle().isEmpty(), "A failed check must not add to the chronicle");
         assertEquals(14, mage.getCurrentHp());
         assertTrue(printed().contains("Fach bleibt verschlossen"));
     }
@@ -138,7 +145,7 @@ class GameTest {
     @Test
     void everyInteractionShowsItsAtmosphereText() {
         Player mage = new Player("Ria", CharacterClass.MAGE);
-        Game game = gameAt(generated, 0, new FixedDice(20), mage, io("1", "3"));
+        Game game = gameAt(generated, 0, new FixedDice(20), mage, io("1", "4"));
         game.playRoom();
         assertTrue(printed().contains("In das Gitter sind Zeichen geaetzt"));
         assertTrue(printed().contains("Du verstehst sie"));
@@ -149,32 +156,134 @@ class GameTest {
         Room entrance = generated.room(0);
         Game mage = gameAt(generated, 0, new Dice(), new Player("Ria", CharacterClass.MAGE), io());
         Game rogue = gameAt(generated, 0, new Dice(), new Player("Bob", CharacterClass.ROGUE), io());
-        assertEquals(List.of("poi2", "poi3", "poi4"), ids(mage.availableInteractions(entrance)));
-        assertEquals(List.of("poi1", "poi3", "poi4"), ids(rogue.availableInteractions(entrance)));
+        assertEquals(List.of("poi2", "poi3", "poi4", "poi5"), ids(mage.availableInteractions(entrance)));
+        assertEquals(List.of("poi1", "poi3", "poi4", "poi5"), ids(rogue.availableInteractions(entrance)));
     }
 
     @Test
     void aFollowUpAppearsAfterTheFirstInteractionAndEachIsDoneOnlyOnce() {
         Room entrance = generated.room(0);
         Game game = gameAt(generated, 0, new FixedDice(20), new Player("Ria", CharacterClass.MAGE), io());
-        assertEquals(List.of("poi2", "poi3", "poi4"), ids(game.availableInteractions(entrance)));
+        assertEquals(List.of("poi2", "poi3", "poi4", "poi5"), ids(game.availableInteractions(entrance)));
 
         game.interact(byId(entrance, "poi4"), entrance);
-        assertEquals(List.of("poi2", "poi3", "poi4.follow"), ids(game.availableInteractions(entrance)));
+        assertEquals(List.of("poi2", "poi3", "poi4.follow", "poi5"), ids(game.availableInteractions(entrance)));
 
         game.interact(byId(entrance, "poi4").follow(), entrance);
-        assertEquals(List.of("poi2", "poi3"), ids(game.availableInteractions(entrance)));
+        assertEquals(List.of("poi2", "poi3", "poi5"), ids(game.availableInteractions(entrance)));
         assertTrue(printed().contains("Du liest, wohin sie fuehrten"));
     }
 
     @Test
     void takingAMomentGivesAnInsightThatTheNextCheckUsesUp() {
         Player mage = new Player("Ria", CharacterClass.MAGE);
-        // Innehalten (2), Runen (1), Tor (2)
-        Game game = gameAt(generated, 0, new FixedDice(20), mage, io("2", "1", "2"));
+        // Innehalten (2), Runen (1), dann Fusspuren (1), Grenzstein (2), Tor (3)
+        Game game = gameAt(generated, 0, new FixedDice(20), mage, io("2", "1", "3"));
         assertEquals(RoomResult.NEXT, game.playRoom());
         assertTrue(printed().contains("+ 7 Intelligenz + Erkenntnis"));
         assertEquals(0, game.getProgress().insightBonus);
+    }
+
+    // --- Chronik und der wahre Name ---
+
+    @Test
+    void aSuccessfulInteractionWritesItsKnowledgeIntoTheChronicle() {
+        Player mage = new Player("Ria", CharacterClass.MAGE);
+        Game game = gameAt(generated, 0, new FixedDice(20), mage, io("1", "4"));
+        game.playRoom();
+        assertEquals(List.of("0:poi2"), game.getChronicle());
+        assertTrue(printed().contains("Chronik: Die Runen am Tor der Gruft"));
+    }
+
+    @Test
+    void theChronicleCanBeReadFromEveryMenu() {
+        Player mage = new Player("Ria", CharacterClass.MAGE);
+        // Runen (1), dann: Innehalten, Fusspuren, Grenzstein, Tor, Speichern (1-5), Trank (6), Zauber (7),
+        // Chronik (8), Enter, dann Tor (4)
+        Game game = gameAt(generated, 0, new FixedDice(20), mage, io("1", "8", "", "4"));
+        assertEquals(RoomResult.NEXT, game.playRoom());
+        String text = printed();
+        assertTrue(text.contains("[8] Die Chronik lesen (1)"));
+        assertTrue(text.contains("DEINE CHRONIK"));
+        assertTrue(text.contains("Teile des wahren Namens: 0 von 3."));
+    }
+
+    @Test
+    void theChronicleIsNotOfferedWhileItIsEmpty() {
+        Game game = gameAt(generated, 0, new Dice(), new Player("Ria", CharacterClass.MAGE), io("5"));
+        game.playRoom();
+        assertFalse(printed().contains("Die Chronik lesen"));
+    }
+
+    @Test
+    void theChronicleSurvivesSavingAndLoading() {
+        Player mage = new Player("Ria", CharacterClass.MAGE);
+        // Runen (1), dann Speichern (5)
+        Game game = gameAt(generated, 0, new FixedDice(20), mage, io("1", "5"));
+        assertEquals(RoomResult.SAVED, game.playRoom());
+        SaveGame save = saves().load().orElseThrow();
+        assertEquals(List.of("0:poi2"), save.chronicle());
+        Game resumed = Game.fromSave(io(), new Dice(), save, saves());
+        assertEquals(List.of("0:poi2"), resumed.getChronicle());
+    }
+
+    @Test
+    void threeFragmentsRevealTheTrueName() {
+        Room room = room(1, false, List.of(lore("a", true), lore("b", false), lore("c", true), lore("d", true)),
+                EnemyKind.NONE, null, 0);
+        Game game = gameAt(with(room), 1, new Dice(), new Player("Bob", CharacterClass.ROGUE), io());
+        game.interact(room.interactions().get(0), room);
+        game.interact(room.interactions().get(1), room);
+        game.interact(room.interactions().get(2), room);
+        assertEquals(2, game.nameFragments());
+        assertFalse(game.knowsTrueName());
+        assertTrue(printed().contains("Ein Teil des wahren Namens (2 von 3)."));
+
+        game.interact(room.interactions().get(3), room);
+        assertTrue(game.knowsTrueName());
+        assertEquals(4, game.getChronicle().size());
+    }
+
+    @Test
+    void theTrueNameIsAHeavyBlowAgainstTheDeadKing() {
+        Room room = room(1, false, List.of(lore("a", true), lore("b", true), lore("c", true)),
+                EnemyKind.NONE, null, 0);
+        Player mage = new Player("Ria", CharacterClass.MAGE);
+        // Thronsaal: Krone (1), Sessel (2), vor den Thron (3); sofort angreifen (3), Muenzwurf 1 = Spieler beginnt;
+        // Kampf: Angreifen (1), Trank (2), Zauber (3), Name (4): 6 + 6 Schaden; Koenig verfehlt (1);
+        // Angriff (1): Treffer 20 mit 6 Schaden, der Koenig (18) faellt
+        Game game = gameAt(with(room), 5, new FixedDice(1, 6, 6, 1, 20, 6), mage, io("3", "3", "4", "1"));
+        for (Interaction interaction : room.interactions()) {
+            game.interact(interaction, room);
+        }
+        GameResult result = game.run();
+
+        assertEquals(GameOutcome.VICTORY, result.outcome());
+        String text = printed();
+        assertTrue(text.contains("[4] Den wahren Namen aussprechen"));
+        assertTrue(text.contains("Der wahre Name trifft immer (2W6)."));
+        assertTrue(text.contains("Der tote Koenig nimmt 12 Schaden."));
+    }
+
+    @Test
+    void withoutTheTrueNameTheKingCannotBeNamed() {
+        Player mage = new Player("Ria", CharacterClass.MAGE);
+        Game game = gameAt(generated, 5, new FixedDice(2, 2, 20, 6), mage, io("3", "1"));
+        mage.takeDamage(12);
+        game.run();
+        assertFalse(printed().contains("Den wahren Namen aussprechen"));
+    }
+
+    @Test
+    void theThroneRoomCanBeExaminedBeforeTheFight() {
+        Player rogue = new Player("Bob", CharacterClass.ROGUE);
+        rogue.takeDamage(14);
+        // Krone (1), Schatten (1), vor den Thron (1), Schleichen (1): Wurf 2, Muenzwurf 2, Koenig trifft (20) mit 6
+        Game game = gameAt(generated, 5, new FixedDice(2, 2, 20, 6), rogue, io("1", "1", "1", "1"));
+        GameResult result = game.run();
+        assertEquals(GameOutcome.DEATH, result.outcome());
+        assertEquals(List.of("5:poi1", "5:poi2"), game.getChronicle());
+        assertTrue(printed().contains("Dein Auftraggeber"));
     }
 
     // --- Interaktionen im Detail ---
@@ -419,8 +528,9 @@ class GameTest {
     @Test
     void arcaneSightAddsThreeToTheNextIntelligenceCheckOnly() {
         Player mage = new Player("Ria", CharacterClass.MAGE);
-        // Menue: Runen (1), Innehalten (2), Fusspuren (3), Tor (4), Speichern (5), Zauber wirken (6)
-        Game game = gameAt(generated, 0, new FixedDice(20), mage, io("6", "1", "1", "3"));
+        // Menue: Runen (1), Innehalten (2), Fusspuren (3), Grenzstein (4), Tor (5), Speichern (6),
+        // Zauber wirken (7); nach den Runen: Tor (4)
+        Game game = gameAt(generated, 0, new FixedDice(20), mage, io("7", "1", "1", "4"));
         assertEquals(RoomResult.NEXT, game.playRoom());
         assertEquals(2, mage.getSpellCharges());
         assertTrue(printed().contains("+ 8 Intelligenz + Arkane Sicht"));
@@ -430,8 +540,8 @@ class GameTest {
     @Test
     void arcaneSightCannotBeStacked() {
         Player mage = new Player("Ria", CharacterClass.MAGE);
-        // Zauber wirken (6), Arkane Sicht (1), nochmal Zauber wirken (6), dann Tor (4)
-        Game game = gameAt(generated, 0, new Dice(), mage, io("6", "1", "6", "4"));
+        // Zauber wirken (7), Arkane Sicht (1), nochmal Zauber wirken (7), dann Tor (5)
+        Game game = gameAt(generated, 0, new Dice(), mage, io("7", "1", "7", "5"));
         assertEquals(RoomResult.NEXT, game.playRoom());
         assertEquals(2, mage.getSpellCharges());
         assertTrue(printed().contains("wirkt bereits"));
@@ -442,8 +552,8 @@ class GameTest {
     @Test
     void theResultOfAnActionIsShownBelowTheRoomIntroOnTheNextScreen() {
         Player rogue = new Player("Bob", CharacterClass.ROGUE);
-        // Gitter absuchen (1, Wurf 20), danach erscheint das Menue neu, dann Tor (3)
-        Game game = gameAt(generated, 0, new FixedDice(20), rogue, io("1", "3"));
+        // Gitter absuchen (1, Wurf 20), danach erscheint das Menue neu, dann Tor (4)
+        Game game = gameAt(generated, 0, new FixedDice(20), rogue, io("1", "4"));
         game.playRoom();
 
         String text = printed();
@@ -457,7 +567,7 @@ class GameTest {
 
     @Test
     void everyScreenShowsTheRoomTitleAndItsAtmosphere() {
-        Game game = gameAt(generated, 0, new Dice(), new Player("Ria", CharacterClass.MAGE), io("4"));
+        Game game = gameAt(generated, 0, new Dice(), new Player("Ria", CharacterClass.MAGE), io("5"));
         game.playRoom();
         assertTrue(printed().contains("RAUM 0 - Vor dem Tor"));
         assertTrue(printed().contains("Ein verrostetes Gitter versperrt den Eingang"));
@@ -514,8 +624,8 @@ class GameTest {
         Player mage = new Player("Ria", CharacterClass.MAGE);
         mage.takeDamage(3);
         mage.addItem(Item.IRON_KEY);
-        // Raum 0: Runen (1), Innehalten (2), Fusspuren (3), Tor (4), Speichern (5)
-        Game game = gameAt(generated, 0, new Dice(), mage, io("5"));
+        // Raum 0: Runen (1), Innehalten (2), Fusspuren (3), Grenzstein (4), Tor (5), Speichern (6)
+        Game game = gameAt(generated, 0, new Dice(), mage, io("6"));
         assertEquals(RoomResult.SAVED, game.playRoom());
 
         SaveGame save = saves().load().orElseThrow();
@@ -533,14 +643,14 @@ class GameTest {
     @Test
     void aLoadedGameContinuesInTheSameRoomAndDoesNotOfferWhatWasAlreadyDone() {
         Player mage = new Player("Ria", CharacterClass.MAGE);
-        // Runen versuchen (1) und scheitern, dann Speichern (Menue: Innehalten, Fusspuren, Tor, Speichern = 4)
-        Game game = gameAt(generated, 0, new FixedDice(1), mage, io("1", "4"));
+        // Runen versuchen (1) und scheitern, dann Speichern (Innehalten, Fusspuren, Grenzstein, Tor, Speichern = 5)
+        Game game = gameAt(generated, 0, new FixedDice(1), mage, io("1", "5"));
         assertEquals(RoomResult.SAVED, game.playRoom());
         SaveGame save = saves().load().orElseThrow();
         assertEquals(List.of("poi2"), save.doneInteractions());
 
         output.reset();
-        Game resumed = Game.fromSave(io("3"), new Dice(), save, saves());
+        Game resumed = Game.fromSave(io("4"), new Dice(), save, saves());
         assertEquals(RoomResult.NEXT, resumed.playRoom());
         assertFalse(printed().contains("Die Runen am Tor lesen"), "The interaction must not be offered again");
         assertTrue(printed().contains("RAUM 0 - Vor dem Tor"));
@@ -573,7 +683,7 @@ class GameTest {
         mage.addItem(Item.RING_OF_LIFE);
         mage.takeDamage(5);
         mage.useSpellCharge();
-        Game game = gameAt(generated, 0, new Dice(), mage, io("5"));
+        Game game = gameAt(generated, 0, new Dice(), mage, io("6"));
         assertEquals(RoomResult.SAVED, game.playRoom());
 
         Game resumed = Game.fromSave(io(), new Dice(), saves().load().orElseThrow(), saves());
@@ -605,19 +715,22 @@ class GameTest {
     void walkingThroughTheWholeDungeonWithPerfectRollsEndsInVictory() {
         // Der Schurke schleicht sich immer an (Wurf 20) und trifft mit doppeltem Schaden (2xD10 = 20)
         List<String> script = new ArrayList<>();
-        script.add("4"); // Raum 0: Gitter absuchen (1), Innehalten (2), Fusspuren (3), Tor (4)
+        script.add("5"); // Raum 0: Gitter absuchen (1), Innehalten (2), Fusspuren (3), Grenzstein (4), Tor (5)
         for (int i = 1; i <= 4; i++) {
             Room room = generated.room(i);
             if (room.enemy() == EnemyKind.ORDINARY) {
                 script.add("1"); // schleichen
                 script.add("1"); // angreifen
             }
-            int passage = 3 + (room.enemy() == EnemyKind.SPECIAL ? 1 : 0) + 1;
+            long forRogue = room.interactions().stream()
+                    .filter(it -> it.def().onlyFor() == null || it.def().onlyFor() == CharacterClass.ROGUE).count();
+            long passage = forRogue + (room.enemy() == EnemyKind.SPECIAL ? 1 : 0) + 1;
             script.add(String.valueOf(passage)); // frei weitergehen, oder das Hindernis untersuchen
             if (room.blocked()) {
                 script.add(String.valueOf(passage)); // dann der erste Weg
             }
         }
+        script.add("3"); // Thronsaal: Krone (1), Schatten (2), vor den Thron treten (3)
         script.add("1"); // Endgegner: schleichen
         script.add("1"); // angreifen
 
@@ -636,8 +749,9 @@ class GameTest {
     void dyingInTheBossFightEndsTheGameInRoomFive() {
         Player mage = new Player("Ria", CharacterClass.MAGE);
         mage.takeDamage(12);
-        // Menue (1) = Schleichen: Wurf 2 misslingt, Muenzwurf 2 = Gegner beginnt, trifft (20) mit 6 Schaden
-        Game game = gameAt(generated, 5, new FixedDice(2, 2, 20, 6), mage, io("1"));
+        // Thronsaal: Krone (1), Sessel (2), vor den Thron (3). Dann Schleichen (1): Wurf 2 misslingt,
+        // Muenzwurf 2 = Gegner beginnt, trifft (20) mit 6 Schaden
+        Game game = gameAt(generated, 5, new FixedDice(2, 2, 20, 6), mage, io("3", "1"));
         GameResult result = game.run();
         assertEquals(GameOutcome.DEATH, result.outcome());
         assertEquals(5, result.roomsReached());

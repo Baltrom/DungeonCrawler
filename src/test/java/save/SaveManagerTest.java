@@ -49,6 +49,25 @@ class SaveManagerTest {
     }
 
     @Test
+    void theChronicleIsSavedAndLoaded() {
+        SaveGame save = new SaveGame(5L, "Ria", CharacterClass.MAGE, 1, 9, 3, List.of(), List.of(), false, false,
+                false, 0, false, List.of("0:poi2", "1:poi4.follow"));
+        manager().save(save);
+        assertEquals(List.of("0:poi2", "1:poi4.follow"), manager().load().orElseThrow().chronicle());
+    }
+
+    @Test
+    void aSaveFromBeforeTheChronicleLoadsWithAnEmptyChronicle() throws IOException {
+        Files.writeString(dir.resolve("savegame.txt"), String.join("\n", validLines()), StandardCharsets.UTF_8);
+        assertTrue(manager().load().orElseThrow().chronicle().isEmpty());
+    }
+
+    @Test
+    void aBrokenChronicleEntryMakesTheSaveCorrupt() throws IOException {
+        assertCorrupt(String.join("\n", validLines()) + "\nchronicle=poi2");
+    }
+
+    @Test
     void thereIsNoSaveInTheBeginning() {
         assertFalse(manager().exists());
         assertTrue(manager().load().isEmpty());

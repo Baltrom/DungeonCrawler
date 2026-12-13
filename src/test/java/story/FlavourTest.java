@@ -25,7 +25,8 @@ class FlavourTest {
             "combat.hit.mage", "combat.miss.mage", "combat.hit.rogue", "combat.miss.rogue",
             "combat.ambush", "combat.fireball", "combat.shield", "combat.enemyhit", "combat.enemymiss",
             "combat.win.skeleton", "combat.win.gargoyle", "combat.win.king", "combat.win.default",
-            "combat.lose");
+            "combat.lose", "combat.win.king.name", "combat.truename",
+            "chronicle.added", "truename.complete", "truename.ready");
 
     private final Flavour flavour = new Flavour(new Random(1));
 

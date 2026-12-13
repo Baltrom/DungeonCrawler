@@ -76,4 +76,6 @@ Version 1 ist umgesetzt (Details in `Ideen.md`, `features.md`, Bedienung in `man
 
 Noch offen (nächste Besprechung):
 - Feinschliff-Liste aus dem nächsten Durchspielen
-- Spätere Versionen: mehr Räume und Raumvorlagen, mehr Items und Heiltränke, Endgegner mit Spezialangriffen, Zweitkriterium in der Rangliste (Lebenspunkte/Züge), Hilfe-Befehl im Spiel
+- Spätere Versionen: mehr Räume und Raumvorlagen, mehr Items und Heiltränke, Endgegner mit Spezialangriffen, Zweitkriterium in der Rangliste (Lebenspunkte/Züge)
+- Umgesetzt auf Branch `raeume-mit-charakter` (noch nicht auf `main`): Räume mit Charakter, Chronik und der wahre Name im Endkampf, Hintergrundgeschichte in `Ideen.md`. Rückmeldung des Autors nach dem Durchspielen steht aus.
+- Gestrichen: Hilfe-Befehl im Spiel (überflüssig, Entscheidung des Autors)
