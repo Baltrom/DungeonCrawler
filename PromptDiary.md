@@ -468,6 +468,11 @@ Zwischen den Punkten wurde die Reihenfolge angepasst (Items vor Räumen, weil R�
 
 **Antwort:** Claude baute die Chronik (neue Schlüssel `lore` und `fragment` in den Raumdateien, Menüpunkt „Die Chronik lesen“, Speichern im Spielstand, ältere Spielstände laden weiter), den Thronsaal mit Stellen vor dem Kampf und die Aktion „Den wahren Namen aussprechen“ im Endkampf (ab 3 Teilen, einmal, trifft immer, 2W6). Alle zehn Raumdateien wurden neu geschrieben, die Bibliothek zuerst: angekettete Bücher und Corvins Tagebuch für den Magier, der Katalog des Bibliothekars für den Schurken, Isras Notizen für beide. Jede Klasse hat in jedem Raum mindestens zwei Stellen und einen Teil des Namens, die Gewichtung schwankt (Bibliothek Magier 5 zu Schurke 3, Fallengang 4 zu 5). Die Ketten kommen nur als Text vor. Frage 5 wurde erklärt und bleibt offen. Neue Tests für Chronik, Namen, Thronsaal und Raumdateien, 221 Tests grün. Alles liegt auf dem Branch `raeume-mit-charakter`, noch nicht committet.
 
+### Prompt 46 bis 49: Commit, Push, Merge
+> Commit the working tree changes with a sensible message. / Ja, pushen / merge den branch auf github mit main bitte / Ja, korrigieren
+
+**Antwort:** Commit `26fd8da` auf `raeume-mit-charakter`, Branch gepusht, dann per Fast-Forward nach `main` gemergt und `main` gepusht. Danach wurden `Uebergabe.md`, `agents.md` und dieses Diary auf den neuen Git-Stand gebracht.
+
 ---
 
 ## Rückblick

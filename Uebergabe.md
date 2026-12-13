@@ -143,7 +143,8 @@ Die Werte (Gegner, Falle, Lebenspunkte) stehen in der Datei als Zahlen und müss
 
 ## 8. Git-Stand und Dateien
 
-- Nach der Sitzung zu Farben und Bildern: `main` enthält alles (Branch `raumbilder` wurde per Fast-Forward nach `main` gemergt und liegt weiter auf GitHub). Mit `git status` und `git log --oneline -5` prüfen.
+- Nach der Sitzung „Räume mit Charakter“ (13.12.2026): `main` enthält alles, Branch `raeume-mit-charakter` wurde per Fast-Forward nach `main` gemergt und liegt weiter auf GitHub.
+- Nach der Sitzung zu Farben und Bildern: `main` enthielt alles (Branch `raumbilder` wurde per Fast-Forward nach `main` gemergt und liegt weiter auf GitHub). Mit `git status` und `git log --oneline -5` prüfen.
 - Im Repository: `src/` (Code, Texte, Tests), `pom.xml`, `.gitignore` (ignoriert `target/`, `.idea/`, `out/`, `savegame.txt`, `highscores.txt`), `tools/`.
 - Doku: `Readme.md`, `manual.md` (Bedienung), `features.md` (Häkchen), `Ideen.md` (Ideen, Entscheidungen, Feinschliff), `agents.md` (Regeln), `PromptDiary.md`, diese Datei.
 - Vom Autor: `Prompt Diary.pdf`, `Ideen.zip` (älterer Stand der Dokumente). Nicht anfassen.
@@ -151,7 +152,7 @@ Die Werte (Gegner, Falle, Lebenspunkte) stehen in der Datei als Zahlen und müss
 
 ## 9. Wie es weitergeht (offen)
 
-**Aktuelles Thema: Räume mit Charakter, umgesetzt** auf dem Branch `raeume-mit-charakter` (noch nicht committet, nicht gepusht, nicht auf `main`). Alle zehn Raumdateien sind neu geschrieben: roter Faden um König Aldemar, Hofmagier Corvin (zugleich der Auftraggeber des Schurken) und die Gelehrte Isra, klassenabhängige Stellen, unterschiedlich viele Stellen pro Raum. Neu im Code: **Chronik** (`poi.N.lore`, Menüpunkt „Die Chronik lesen“, im Spielstand), **Teile des wahren Namens** (`poi.N.fragment`, ab 3 Teilen im Endkampf einmal „Den wahren Namen aussprechen“, trifft immer, 2W6), **Thronsaal mit Stellen** vor dem Kampf. Details und Entscheidungen in `Ideen.md` unter „Räume mit Charakter“. 221 Tests grün. **Nächster Schritt:** Der Autor spielt beide Klassen durch und gibt Rückmeldung (Texte, Stärke des Namens), dann committen und nach Freigabe nach `main`. Offen: Frage 5 (Folge nur bei Erfolg, zweite Folge-Ebene) und die Balance-Simulation (`tools/BalanceSim.java` kennt den wahren Namen noch nicht). Daneben offen: Feinschliff-Liste aus dem Durchspielen.
+**Aktuelles Thema: Räume mit Charakter, umgesetzt** auf dem Branch `raeume-mit-charakter`, committet, gepusht und per Fast-Forward nach `main` gemergt (der Branch liegt weiter auf GitHub). Alle zehn Raumdateien sind neu geschrieben: roter Faden um König Aldemar, Hofmagier Corvin (zugleich der Auftraggeber des Schurken) und die Gelehrte Isra, klassenabhängige Stellen, unterschiedlich viele Stellen pro Raum. Neu im Code: **Chronik** (`poi.N.lore`, Menüpunkt „Die Chronik lesen“, im Spielstand), **Teile des wahren Namens** (`poi.N.fragment`, ab 3 Teilen im Endkampf einmal „Den wahren Namen aussprechen“, trifft immer, 2W6), **Thronsaal mit Stellen** vor dem Kampf. Details und Entscheidungen in `Ideen.md` unter „Räume mit Charakter“. 221 Tests grün. **Nächster Schritt:** Der Autor spielt beide Klassen durch und gibt Rückmeldung (Texte, Stärke des Namens), Änderungen danach wieder auf einem eigenen Branch oder nach Ansage direkt auf `main`. Offen: Frage 5 (Folge nur bei Erfolg, zweite Folge-Ebene) und die Balance-Simulation (`tools/BalanceSim.java` kennt den wahren Namen noch nicht). Daneben offen: Feinschliff-Liste aus dem Durchspielen.
 
 **Gestrichen:** Hilfe-Befehl im Spiel (Entscheidung des Autors: überflüssig).
 
